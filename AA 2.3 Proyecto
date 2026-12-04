@@ -1,0 +1,885 @@
+let particles = [];
+let petals = [];
+let showTech = true;
+let glow = 0;
+const flowers = ["#f26a16", "#ff9d18", "#d82d48", "#f5c94e"];
+const wood = ["#65452b", "#825a37", "#a77a49", "#503923"];
+
+function setup() {
+  createCanvas(1000, 700);
+  angleMode(RADIANS);
+  textFont("monospace");
+
+  for (let i = 0; i < 100; i++) {
+    particles.push({
+      x: random(width),
+      y: random(height),
+      s: random(1, 3),
+      speed: random(0.25, 1.1),
+      alpha: random(50, 160)
+    });
+  }
+
+  for (let i = 0; i < 45; i++) {
+    petals.push({
+      x: random(width),
+      y: random(height),
+      s: random(3, 7),
+      speed: random(0.5, 1.5),
+      drift: random(-0.7, 0.7),
+      angle: random(TWO_PI)
+    });
+  }
+}
+
+function draw() {
+  glow = 0.5 + sin(frameCount * 0.045) * 0.5;
+
+  drawBackground();
+  drawWoodenWall();
+  drawAmbientParticles();
+  drawAltar();
+  drawFlowers();
+  drawCandles();
+  drawPortraits();
+  drawTraditionalFood();
+  drawTechnology();
+  drawFallingPetals();
+  drawHeader();
+  drawFooter();
+}
+
+// ------- FONDO -------
+
+function drawBackground() {
+  background(18, 22, 25);
+
+  for (let y = 0; y < height; y += 3) {
+    let c = lerpColor(
+      color(13, 22, 24),
+      color(65, 39, 25),
+      y / height
+    );
+    stroke(c);
+    line(0, y, width, y);
+  }
+
+  // Luz ambiental dorada
+  noStroke();
+  for (let i = 8; i >= 1; i--) {
+    fill(255, 126, 30, 2.5);
+    ellipse(500, 330, 180 * i, 150 * i);
+  }
+
+  // Suelo
+  fill(35, 27, 22);
+  rect(0, 570, width, 130);
+
+  stroke(93, 65, 43, 90);
+  strokeWeight(2);
+  for (let y = 590; y < height; y += 27) {
+    line(0, y, width, y + 8);
+  }
+}
+
+// -- PARED DE MADERA --
+
+function drawWoodenWall() {
+  randomSeed(12);
+
+  for (let x = -10; x < width + 20; x += 27) {
+    let w = random(15, 25);
+    let top = random(-30, 40);
+
+    noStroke();
+    fill(wood[floor(random(wood.length))]);
+    quad(
+      x, top,
+      x + w, top + 4,
+      x + w + random(-5, 8), 565,
+      x - 4, 565
+    );
+
+    stroke(35, 24, 17, 100);
+    strokeWeight(2);
+    line(x + w * 0.65, top + 20, x + w * 0.65, 550);
+  }
+
+  // Traviesas horizontales
+  noStroke();
+  fill(120, 83, 43);
+  rect(0, 135, width, 13);
+  rect(0, 180, width, 9);
+
+  fill(180, 128, 68, 100);
+  rect(0, 135, width, 3);
+}
+
+// ------ PARTICULAS ------
+
+function drawAmbientParticles() {
+  noStroke();
+
+  for (let p of particles) {
+    fill(255, 190, 105, p.alpha * (0.6 + glow * 0.4));
+    circle(p.x, p.y, p.s);
+
+    p.y -= p.speed;
+    p.x += sin(frameCount * 0.012 + p.y) * 0.25;
+
+    if (p.y < 80) {
+      p.y = height - random(20, 150);
+      p.x = random(width);
+    }
+  }
+}
+
+// ----ALTAR DE TRES NIVELES ----
+
+function drawAltar() {
+  // Sombra
+  noStroke();
+  fill(0, 0, 0, 110);
+  ellipse(500, 580, 760, 60);
+
+  // Nivel inferior
+  fill(228, 219, 195);
+  quad(120, 470, 880, 470, 940, 565, 60, 565);
+
+  fill(255, 248, 225);
+  quad(120, 470, 880, 470, 880, 488, 120, 488);
+
+  fill(142, 105, 68);
+  quad(60, 565, 940, 565, 940, 581, 60, 581);
+
+  // Bordado yucateco
+  drawEmbroidery(90, 540, 820);
+
+  // Nivel intermedio
+  fill(238, 230, 211);
+  quad(195, 345, 805, 345, 850, 470, 150, 470);
+
+  fill(255, 250, 232);
+  quad(195, 345, 805, 345, 805, 360, 195, 360);
+
+  fill(150, 112, 71);
+  quad(150, 470, 850, 470, 850, 480, 150, 480);
+
+  drawEmbroidery(180, 450, 640);
+
+  // Nivel superior
+  fill(238, 230, 211);
+  quad(300, 255, 700, 255, 760, 345, 240, 345);
+
+  fill(255, 250, 232);
+  quad(300, 255, 700, 255, 700, 269, 300, 269);
+
+  fill(142, 105, 68);
+  quad(240, 345, 760, 345, 760, 355, 240, 355);
+
+  // Mantel central
+  fill(255, 251, 235);
+  quad(310, 273, 690, 273, 704, 340, 296, 340);
+
+  // Cruz tradicional verde
+  drawCross(500, 222, 1.0);
+
+  // Detalles dorados del altar
+  stroke(197, 150, 75, 180);
+  strokeWeight(1.5);
+  noFill();
+  rect(321, 280, 358, 51, 4);
+}
+
+function drawEmbroidery(x, y, w) {
+  for (let i = 0; i < w; i += 22) {
+    let cx = x + i;
+
+    noStroke();
+    fill(i % 44 === 0 ? "#c83e48" : "#347d56");
+    triangle(cx, y, cx + 8, y + 12, cx + 16, y);
+
+    fill("#e6ad3c");
+    circle(cx + 8, y + 5, 4);
+  }
+}
+
+function drawCross(x, y, s) {
+  push();
+  translate(x, y);
+  scale(s);
+
+  noStroke();
+  fill(26, 91, 62);
+  rect(-5, -32, 10, 65, 3);
+  rect(-23, -15, 46, 9, 3);
+
+  stroke(93, 166, 107);
+  strokeWeight(1.5);
+  line(-1, -29, -1, 28);
+  line(-19, -12, 19, -12);
+
+  pop();
+}
+
+// ------FOTOGRAFIAS -------
+
+function drawPortraits() {
+  portrait(390, 280, 65, 62, "#76513a", 0);
+  portrait(460, 285, 64, 58, "#554638", 1);
+  portrait(530, 285, 64, 58, "#81543c", 2);
+  portrait(600, 280, 65, 62, "#604735", 3);
+}
+
+function portrait(x, y, w, h, frameColor, seed) {
+  push();
+  translate(x, y);
+
+  noStroke();
+  fill(0, 0, 0, 70);
+  rect(3, 4, w, h);
+
+  fill(frameColor);
+  rect(0, 0, w, h, 2);
+
+  fill("#d9c49a");
+  rect(5, 5, w - 10, h - 10);
+
+  fill("#393b35");
+  rect(9, 9, w - 18, h - 18);
+
+  // Retrato ilustrado
+  let skin = ["#bc8969", "#d0a17d", "#a97459", "#c69475"];
+
+  noStroke();
+  fill("#e2c9a3");
+  rect(12, 12, w - 24, h - 24);
+
+  fill("#3b3029");
+  ellipse(w / 2, h * 0.39, w * 0.39, h * 0.44);
+
+  fill(skin[seed]);
+  ellipse(w / 2, h * 0.42, w * 0.29, h * 0.34);
+
+  fill("#30241e");
+  arc(w / 2, h * 0.34, w * 0.32, h * 0.23, PI, TWO_PI);
+
+  fill("#e8d6b5");
+  arc(w / 2, h * 0.89, w * 0.57, h * 0.54, PI, TWO_PI);
+
+  stroke("#594332");
+  strokeWeight(1);
+  point(w / 2 - 5, h * 0.42);
+  point(w / 2 + 5, h * 0.42);
+
+  pop();
+}
+
+// ---------------- VELAS ANIMADAS ----------------
+
+function drawCandles() {
+  candle(250, 465, 32);
+  candle(350, 442, 38);
+  candle(650, 442, 38);
+  candle(750, 465, 32);
+
+  candle(420, 326, 26);
+  candle(580, 326, 26);
+  candle(472, 267, 25);
+  candle(528, 267, 25);
+}
+
+function candle(x, y, h) {
+  push();
+
+  // Resplandor de la llama
+  noStroke();
+  for (let r = 5; r >= 1; r--) {
+    fill(255, 133, 30, 7 + glow * 5);
+    ellipse(x, y - h - 5, r * 13, r * 16);
+  }
+
+  // Cera
+  fill("#fff0c9");
+  rect(x - 8, y - h, 16, h, 3);
+
+  fill("#fff9e7");
+  rect(x - 5, y - h + 3, 4, h - 5, 2);
+
+  // Mecha
+  stroke(50, 35, 20);
+  strokeWeight(2);
+  line(x, y - h, x, y - h - 4);
+
+  // Llama animada
+  let sway = sin(frameCount * 0.18 + x) * 3;
+  noStroke();
+
+  // Llama 
+  push();
+  translate(sway * 0.25, 0);
+  noStroke();
+  fill(255, 110, 20, 220);
+  ellipse(x, y - h - 10, 15, 25 + glow * 2);
+  triangle(
+    x - 7, y - h - 7,
+    x + 7, y - h - 7,
+    x + sway * 0.2, y - h - 27 - glow * 3
+  );
+  fill(255, 221, 99);
+  ellipse(x, y - h - 9, 5, 13);
+  pop();
+
+  pop();
+}
+
+// ------FLORES ------
+
+function drawFlowers() {
+  bouquet(125, 420, 1.2);
+  bouquet(875, 420, 1.2);
+  bouquet(300, 345, 0.7);
+  bouquet(700, 345, 0.7);
+  bouquet(470, 385, 0.55);
+  bouquet(530, 385, 0.55);
+}
+
+function bouquet(x, y, s) {
+  push();
+  translate(x, y);
+  scale(s);
+
+  // Jarron
+  noStroke();
+  fill("#9a7049");
+  ellipse(0, 19, 40, 12);
+  fill("#d8b16b");
+  quad(-15, -5, 15, -5, 12, 21, -12, 21);
+
+  // Tallos
+  stroke("#416b38");
+  strokeWeight(2);
+
+  for (let i = 0; i < 7; i++) {
+    let px = (i - 3) * 7;
+    line(0, 5, px, -32 - (i % 3) * 5);
+
+    noStroke();
+    fill("#447b3b");
+    ellipse(px * 0.45, -13, 10, 4);
+    stroke("#416b38");
+  }
+
+  // Flores
+  noStroke();
+
+  for (let i = 0; i < 7; i++) {
+    let px = (i - 3) * 7;
+    let py = -31 - (i % 3) * 5;
+
+    fill(flowers[i % flowers.length]);
+
+    for (let j = 0; j < 8; j++) {
+      let a = TWO_PI * j / 8;
+      ellipse(
+        px + cos(a) * 6,
+        py + sin(a) * 6,
+        7,
+        7
+      );
+    }
+
+    fill("#edc84b");
+    circle(px, py, 5);
+  }
+
+  pop();
+}
+
+function drawTraditionalFood() {
+  // === NIVEL INFERIOR ===
+  push();
+  noStroke();
+  fill("#263f25");
+  ellipse(500, 535, 205, 66);
+  fill("#426333");
+  ellipse(500, 530, 185, 55);
+  fill("#668547");
+  ellipse(500, 526, 160, 44);
+  stroke("#b1c77c");
+  strokeWeight(2);
+  line(410, 529, 590, 529);
+  line(500, 505, 500, 551);
+  pop();
+
+  // Pib principal más 
+  drawMukbilPollo(500, 520, 1.38);
+
+  // Panes de Hanal Pixán 
+  drawPanHanal(365, 527, 1.25);
+  drawPanHanal(405, 540, 1.05);
+  drawPanHanal(595, 540, 1.05);
+  drawPanHanal(635, 527, 1.25);
+  drawPanHanal(455, 545, 0.85);
+  drawPanHanal(545, 545, 0.85);
+
+  // Jícaras con chocolate y atole
+  drawJicara(225, 530, "#70462b", "#4b291d");
+  drawJicara(285, 540, "#a96f3c", "#6a3825");
+  drawJicara(715, 540, "#a96f3c", "#4a281c");
+  drawJicara(775, 530, "#70462b", "#6b3c25");
+
+  // Frutas de la ofrenda
+  drawNaranja(315, 515, 1.05);
+  drawNaranja(340, 535, 0.82);
+  drawPlatano(350, 520, 1.25);
+  drawFrutaVerde(675, 515);
+  drawNaranja(660, 535, 0.9);
+  drawPlatano(690, 520, 1.15);
+
+  // ===NIVEL INTERMEDIO ===
+  // Tamales envueltos en hoja de plátano
+  drawTamalHoja(190, 420, 1.08);
+  drawTamalHoja(300, 420, 0.92);
+  drawTamalHoja(700, 420, 0.92);
+  drawTamalHoja(810, 420, 1.08);
+  drawTamalHoja(435, 430, 0.72);
+  drawTamalHoja(565, 430, 0.72);
+
+  // Bebidas y panes pequeños en el segundo nivel
+  drawJicara(350, 438, "#9a6236", "#4b291d");
+  drawJicara(650, 438, "#9a6236", "#4b291d");
+  drawPanHanal(455, 442, 0.82);
+  drawPanHanal(545, 442, 0.82);
+}
+
+function drawMukbilPollo(x, y, s) {
+  push();
+  translate(x, y);
+  scale(s);
+
+  // Sombra y hojas de plátano
+  noStroke();
+  fill(0, 0, 0, 45);
+  ellipse(3, 10, 110, 48);
+
+  fill("#314b2c");
+  ellipse(0, 5, 112, 42);
+  fill("#597641");
+  ellipse(0, 2, 100, 35);
+
+  stroke("#9caf6d");
+  strokeWeight(1.5);
+  line(-43, 2, 43, 2);
+  line(-22, -10, 8, 13);
+
+  // Masa del pib
+  stroke("#92552c");
+  strokeWeight(2);
+  fill("#bd793e");
+  ellipse(0, -5, 78, 49);
+
+  fill("#e2ae69");
+  noStroke();
+  ellipse(0, -9, 69, 39);
+  fill("#d69a52");
+  ellipse(0, -11, 56, 29);
+
+  // Marcas tostadas
+  stroke("#a96a35");
+  strokeWeight(2.5);
+  line(-23, -17, -15, -5);
+  line(-7, -23, -2, -8);
+  line(10, -22, 15, -7);
+  line(23, -15, 27, -8);
+
+  noStroke();
+  fill("#f0c786");
+  ellipse(-2, -12, 16, 8);
+
+  pop();
+}
+
+function drawPanHanal(x, y, s) {
+  push();
+  translate(x, y);
+  scale(s);
+
+  noStroke();
+  fill("#945025");
+  ellipse(0, 0, 34, 23);
+  fill("#d79a4e");
+  ellipse(-1, -3, 29, 18);
+  fill("#edc47b");
+  ellipse(-2, -5, 19, 9);
+
+  stroke("#f4dba8");
+  strokeWeight(2.5);
+  line(-8, -7, -3, 1);
+  line(0, -9, 4, 0);
+  line(7, -6, 10, 0);
+
+  pop();
+}
+
+function drawJicara(x, y, madera, bebida) {
+  push();
+  translate(x, y);
+
+  noStroke();
+  fill(madera);
+  arc(0, 0, 35, 27, 0, PI, CHORD);
+
+  fill("#d4a365");
+  ellipse(0, 0, 35, 10);
+
+  fill(bebida);
+  ellipse(0, -1, 28, 6);
+
+  stroke("#f0cf93");
+  strokeWeight(1.5);
+  line(-8, -2, -2, -2);
+
+  pop();
+}
+
+function drawTamalHoja(x, y, s) {
+  push();
+  translate(x, y);
+  scale(s);
+  rotate(-0.16);
+
+  noStroke();
+  fill("#344e2b");
+  quad(-27, 0, 18, -9, 33, 7, -15, 15);
+
+  fill("#6b8847");
+  quad(-22, 1, 17, -6, 25, 6, -13, 11);
+
+  fill("#e5c38a");
+  ellipse(0, 2, 35, 14);
+
+  stroke("#a6b979");
+  strokeWeight(1.5);
+  line(-17, 3, 16, 1);
+  line(-4, -3, 1, 8);
+
+  pop();
+}
+
+function drawNaranja(x, y, s) {
+  push();
+  translate(x, y);
+  scale(s);
+
+  noStroke();
+  fill("#d95723");
+  ellipse(0, 0, 23, 23);
+  fill("#f58a2c");
+  ellipse(-2, -2, 17, 17);
+  fill("#ffbd54");
+  ellipse(-5, -5, 5, 4);
+
+  fill("#426b36");
+  ellipse(5, -12, 10, 5);
+  stroke("#55723b");
+  strokeWeight(1.5);
+  line(1, -9, 4, -14);
+
+  pop();
+}
+
+function drawPlatano(x, y, s) {
+  push();
+  translate(x, y);
+  scale(s);
+  rotate(-0.25);
+
+  noFill();
+  stroke("#8b742b");
+  strokeWeight(13);
+  arc(0, 0, 34, 27, 0.1, PI - 0.1);
+
+  stroke("#edcc48");
+  strokeWeight(9);
+  arc(0, -1, 34, 27, 0.1, PI - 0.1);
+
+  stroke("#fff0a0");
+  strokeWeight(2);
+  arc(0, -3, 28, 21, 0.2, PI - 0.2);
+
+  pop();
+}
+
+function drawFrutaVerde(x, y) {
+  push();
+  translate(x, y);
+
+  noStroke();
+  fill("#78964a");
+  ellipse(0, 0, 20, 17);
+  fill("#9bb95b");
+  ellipse(-3, -3, 10, 7);
+  fill("#3f6335");
+  ellipse(4, -10, 8, 4);
+
+  pop();
+}
+
+function drawTechnology() {
+  if (!showTech) return;
+
+  // Circuitos en los laterales del altar
+  drawCircuit(28, 245, 150, 1);
+  drawCircuit(972, 245, 150, -1);
+
+  // Halo digital central
+  push();
+  translate(500, 207);
+
+  noFill();
+  stroke(73, 224, 181, 60 + glow * 70);
+  strokeWeight(1.4);
+  ellipse(0, 0, 124 + glow * 8, 124 + glow * 8);
+
+  drawingContext.setLineDash([4, 7]);
+  rotate(frameCount * 0.003);
+  ellipse(0, 0, 108, 108);
+  drawingContext.setLineDash([]);
+
+  // Microchip
+  rectMode(CENTER);
+  noStroke();
+  fill(9, 37, 39, 230);
+  rect(0, 0, 54, 42, 5);
+
+  stroke(83, 245, 199);
+  strokeWeight(2);
+  noFill();
+  rect(0, 0, 54, 42, 5);
+
+  for (let i = -2; i <= 2; i++) {
+    line(i * 9, -21, i * 9, -29);
+    line(i * 9, 21, i * 9, 29);
+  }
+
+  for (let i = -1; i <= 1; i++) {
+    line(-27, i * 10, -35, i * 10);
+    line(27, i * 10, 35, i * 10);
+  }
+
+  noStroke();
+  fill(100, 255, 207);
+  textAlign(CENTER, CENTER);
+  textSize(17);
+  text("01", 0, -2);
+
+  pop();
+
+  // Datos binarios decorativos
+  push();
+  textSize(10);
+  fill(92, 225, 185, 120 + glow * 80);
+
+  for (let i = 0; i < 9; i++) {
+    let yy = 250 + i * 19;
+    text("01 10 01", 20, yy);
+    text("10 01 10", 878, yy);
+  }
+
+  pop();
+
+  // Conexiones digitales que convergen al altar
+  stroke(66, 221, 177, 100 + glow * 80);
+  strokeWeight(1);
+
+  for (let i = 0; i < 4; i++) {
+    let yy = 360 + i * 23;
+    line(15, yy, 42, yy);
+    line(42, yy, 52, yy + 12);
+    line(948, yy, 975, yy);
+    line(948, yy, 938, yy + 12);
+  }
+
+  // Nodos luminosos
+  noStroke();
+  for (let i = 0; i < 12; i++) {
+    let yy = 360 + i * 14;
+    fill(85, 255, 200, 110 + glow * 100);
+    circle(43, yy, 3 + glow * 2);
+    circle(957, yy, 3 + glow * 2);
+  }
+}
+
+function drawCircuit(x, y, direction) {
+  push();
+  translate(x, y);
+  scale(direction, 1);
+
+  stroke(76, 224, 179, 125);
+  strokeWeight(1.4);
+  noFill();
+
+  beginShape();
+  vertex(0, 0);
+  vertex(35, 0);
+  vertex(35, 28);
+  vertex(60, 28);
+  endShape();
+
+  beginShape();
+  vertex(0, 42);
+  vertex(18, 42);
+  vertex(18, 70);
+  vertex(48, 70);
+  endShape();
+
+  beginShape();
+  vertex(0, 88);
+  vertex(30, 88);
+  vertex(30, 110);
+  vertex(60, 110);
+  endShape();
+
+  noStroke();
+  fill(87, 255, 198, 170 + glow * 70);
+  circle(60, 28, 5);
+  circle(48, 70, 5);
+  circle(60, 110, 5);
+
+  pop();
+}
+
+// ----- PETALOS -----
+
+function drawFallingPetals() {
+  noStroke();
+
+  for (let p of petals) {
+    push();
+    translate(p.x, p.y);
+    rotate(p.angle + frameCount * 0.015);
+
+    fill(255, 126, 45, 170);
+    ellipse(0, 0, p.s * 1.5, p.s);
+
+    pop();
+
+    p.y += p.speed;
+    p.x += p.drift + sin(frameCount * 0.01 + p.y) * 0.3;
+    p.angle += 0.01;
+
+    if (p.y > height + 10) {
+      p.y = -10;
+      p.x = random(width);
+    }
+
+    if (p.x < -10) p.x = width + 10;
+    if (p.x > width + 10) p.x = -10;
+  }
+}
+
+function drawHeader() {
+  // Panel superior
+  noStroke();
+  fill(12, 20, 22, 225);
+  rect(0, 0, width, 77);
+
+  stroke(209, 157, 76, 150);
+  strokeWeight(1);
+  line(30, 76, width - 30, 76);
+
+  textAlign(LEFT, CENTER);
+  noStroke();
+
+  fill("#f5b64b");
+  textSize(25);
+  textStyle(BOLD);
+  text("HANAL PIXÁN", 35, 29);
+
+  fill("#e7dfcc");
+  textSize(11);
+  textStyle(NORMAL);
+  text("MEMORIA · TRADICIÓN · TECNOLOGÍA", 37, 54);
+
+ 
+  drawTecBadge(786, 36);
+
+  textAlign(LEFT, CENTER);
+  fill("#f1d9a5");
+  textSize(8);
+  textStyle(BOLD);
+  text("TECNOLÓGICO NACIONAL", 855, 20);
+  text("DE MÉXICO", 855, 31);
+  fill("#e7dfcc");
+  textSize(8);
+  textStyle(NORMAL);
+  text("CAMPUS FELIPE CARRILLO PUERTO", 855, 43);
+  fill("#6de8bd");
+  textSize(8);
+  text("ING. EN SISTEMAS COMPUTACIONALES", 855, 55);
+}
+
+function drawTecBadge(x, y) {
+  push();
+  translate(x, y);
+
+  // Círculo azul estilo institucional.
+  noStroke();
+  fill("#f3f4f5");
+  circle(0, 0, 56);
+  fill("#07569b");
+  circle(0, 0, 50);
+  fill("#0c70b8");
+  circle(0, 0, 42);
+
+  // Letras del emblema, dibujadas directamente con texto.
+  fill("#ffffff");
+  textAlign(CENTER, CENTER);
+  textStyle(BOLD);
+  textSize(9);
+  text("TecNM", 0, 18);
+
+  // Borde fino 
+  noFill();
+  stroke("#77c7f2");
+  strokeWeight(1);
+  circle(0, 0, 54);
+  pop();
+}
+
+function drawFooter() {
+  noStroke();
+  fill(12, 19, 21, 235);
+  rect(0, 615, width, 85);
+
+  stroke(209, 157, 76, 100);
+  line(30, 615, 970, 615);
+
+  textAlign(LEFT, CENTER);
+  noStroke();
+
+  fill("#f1b85c");
+  textSize(12);
+  textStyle(BOLD);
+  text("RAÍCES DEL MAYAB", 35, 641);
+
+  fill("#d6d9cc");
+  textSize(10);
+  textStyle(NORMAL);
+  text("La tecnología evoluciona; la memoria permanece.", 35, 662);
+
+  textAlign(RIGHT, CENTER);
+  fill("#75dfba");
+  textSize(11);
+  text("INGENIERÍA EN SISTEMAS", 965, 641);
+
+  fill("#b2bcb5");
+  textSize(10);
+  text("CLICK: alternar visualización digital", 965, 662);
+}
+
+// Interacción: mostrar u ocultar la capa tecnológica
+function mousePressed() {
+  showTech = !showTech;
+}
