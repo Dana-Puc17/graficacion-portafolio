@@ -1,12 +1,19 @@
 
-name: Publicar Entorno Virtual Interactivo
+
+name: Publicar Portafolio y Entorno Virtual
 
 on:
   push:
     branches:
       - main
     paths:
-      - 'TEMA 4/AA Proyecto de asignatura/**'
+      - 'index.html'
+      - 'CSS/**'
+      - 'TEMA 1/**'
+      - 'TEMA 2/**'
+      - 'TEMA 3/**'
+      - 'TEMA 4/**'
+      - 'public/**'
       - '.github/workflows/deploy-entorno.yml'
 
   workflow_dispatch:
@@ -32,35 +39,46 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: 'TEMA 4/AA Proyecto de asignatura/package.json'
 
       - name: Instalar dependencias
         working-directory: 'TEMA 4/AA Proyecto de asignatura'
         run: npm install
 
-      - name: Construir proyecto
+      - name: Construir Entorno Virtual
         working-directory: 'TEMA 4/AA Proyecto de asignatura'
         run: npm run build
 
-      - name: Preparar publicación
+      - name: Preparar sitio completo
         run: |
-          mkdir -p public/entorno-virtual
-          cp -r "TEMA 4/AA Proyecto de asignatura/dist/." public/entorno-virtual/
+          mkdir -p "$RUNNER_TEMP/site"
 
-      - name: Descargar artefacto de Pages
+          rsync -a \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='node_modules/' \
+            --exclude='dist/' \
+            ./ "$RUNNER_TEMP/site/"
+
+          mkdir -p "$RUNNER_TEMP/site/entorno-virtual"
+
+          cp -r \
+            "TEMA 4/AA Proyecto de asignatura/dist/." \
+            "$RUNNER_TEMP/site/entorno-virtual/"
+
+          touch "$RUNNER_TEMP/site/.nojekyll"
+
+      - name: Subir sitio a GitHub Pages
         uses: actions/upload-pages-artifact@v3
         with:
-          path: public
+          path: ${{ runner.temp }}/site
 
   deploy:
+    runs-on: ubuntu-latest
+    needs: build
+
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-
-    runs-on: ubuntu-latest
-
-    needs: build
 
     steps:
       - name: Publicar en GitHub Pages
