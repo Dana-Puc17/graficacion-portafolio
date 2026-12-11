@@ -225,7 +225,7 @@ for (let x = -10; x <= 10; x += 5) {
 }
 
 // =====================================================
-// 10. LETREROS CORREGIDOS
+// 10. LETREROS
 // =====================================================
 
 function crearTexto(texto, x, y, z, color = '#55dcff') {
@@ -241,7 +241,6 @@ function crearTexto(texto, x, y, z, color = '#55dcff') {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
-    // Ajustar automáticamente el tamaño
     let tamaño = 90;
 
     do {
@@ -280,13 +279,12 @@ function crearTexto(texto, x, y, z, color = '#55dcff') {
     return letrero;
 }
 
-// Los tres títulos completos
 crearTexto('CENTRO DE DATOS', -8, 6.4, -7.22);
 crearTexto('INFRAESTRUCTURA DE RED', 0, 6.4, -7.22);
 crearTexto('CIBERSEGURIDAD', 8, 6.4, -7.22);
 
 // =====================================================
-// 11. PANEL INSTITUCIONAL DELANTERO
+// 11. PANEL INSTITUCIONAL
 // =====================================================
 
 function cargarImagen(ruta) {
@@ -333,7 +331,6 @@ async function crearPanelInstitucional() {
 
     const ctx = lienzo.getContext('2d');
 
-    // Fondo
     const fondo = ctx.createLinearGradient(0, 0, 1800, 700);
 
     fondo.addColorStop(0, '#07152b');
@@ -343,12 +340,10 @@ async function crearPanelInstitucional() {
     ctx.fillStyle = fondo;
     ctx.fillRect(0, 0, 1800, 700);
 
-    // Marco luminoso
     ctx.strokeStyle = '#35d5ff';
     ctx.lineWidth = 12;
     ctx.strokeRect(12, 12, 1776, 676);
 
-    // Título
     ctx.textAlign = 'center';
     ctx.fillStyle = '#54ddff';
     ctx.font = 'bold 55px Arial';
@@ -366,15 +361,16 @@ async function crearPanelInstitucional() {
         900, 145
     );
 
-    // Espacios de logotipos
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(65, 190, 340, 350);
     ctx.fillRect(1395, 190, 340, 350);
 
-    // Cargar ambos logotipos
+    // RUTAS CORREGIDAS PARA GITHUB PAGES
+    const BASE = import.meta.env.BASE_URL;
+
     const resultados = await Promise.allSettled([
-        cargarImagen('/logos/logo-institucion.png'),
-        cargarImagen('/logos/logo-carrera..png')
+        cargarImagen(`${BASE}logos/logo-institucion.png`),
+        cargarImagen(`${BASE}logos/logo-carrera..png`)
     ]);
 
     // Logotipo institucional
@@ -453,7 +449,6 @@ async function crearPanelInstitucional() {
         ctx.fillText(dato[1], 720, y);
     });
 
-    // Texto inferior
     ctx.textAlign = 'center';
     ctx.fillStyle = '#54ddff';
     ctx.font = 'bold 26px Arial';
@@ -463,7 +458,6 @@ async function crearPanelInstitucional() {
         900, 640
     );
 
-    // Crear textura
     const textura = new THREE.CanvasTexture(lienzo);
     textura.colorSpace = THREE.SRGBColorSpace;
     textura.anisotropy = renderizador.capabilities.getMaxAnisotropy();
@@ -472,10 +466,6 @@ async function crearPanelInstitucional() {
         map: textura,
         side: THREE.DoubleSide
     });
-
-    // ==========================================
-    // ÚNICO PANEL DELANTERO
-    // ==========================================
 
     const marco = new THREE.Mesh(
         new THREE.BoxGeometry(7.5, 3.1, 0.22),
@@ -496,26 +486,22 @@ async function crearPanelInstitucional() {
 
     escena.add(pantalla);
 
-    // Soporte
     crearCaja(
         0.22, 1.85, 0.22,
         materiales.metal,
         -8.7, 0.95, 5.4
     );
 
-    // Base
     crearCaja(
         1.5, 0.16, 0.9,
         materiales.metal,
         -8.7, -0.02, 5.4
     );
 
-    // Iluminación
     crearLuz(0x00cfff, 16, -10.5, 3.2, 5);
     crearLuz(0x7540ff, 16, -6.9, 3.2, 5);
 
     console.log('Panel institucional frontal creado');
-
 }
 
 // =====================================================
@@ -769,8 +755,8 @@ const raycaster = new THREE.Raycaster();
 const mouse = new THREE.Vector2();
 
 const panelInfo = document.querySelector('#panel-informacion');
-const tituloInfo = document.querySelector('#titulo-info');
-const textoInfo = document.querySelector('#texto-info');
+const tituloInfo = document.querySelector('#titulo-informacion');
+const textoInfo = document.querySelector('#texto-informacion');
 const cerrarInfo = document.querySelector('#cerrar-info');
 
 window.addEventListener('click', evento => {
@@ -824,12 +810,10 @@ if (cerrarInfo && panelInfo) {
 const teclas = {};
 
 window.addEventListener('keydown', evento => {
-
     teclas[evento.key.toLowerCase()] = true;
 });
 
 window.addEventListener('keyup', evento => {
-
     teclas[evento.key.toLowerCase()] = false;
 });
 
@@ -1029,7 +1013,6 @@ async function iniciarProyecto() {
 
     try {
 
-        // Crear panel y esperar la respuesta de las imágenes
         await crearPanelInstitucional();
 
         console.log('Panel institucional listo');
@@ -1040,17 +1023,14 @@ async function iniciarProyecto() {
 
     } finally {
 
-        // Nunca dejar la pantalla de carga bloqueada
         if (pantallaCarga) {
             pantallaCarga.classList.add('oculto');
         }
     }
 }
 
-// Iniciar animación
 renderizador.setAnimationLoop(animar);
 
-// Iniciar panel
 iniciarProyecto();
 
 console.log('CENTRO DE DATOS Y CIBERSEGURIDAD INICIADO');
