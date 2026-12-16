@@ -1,5 +1,5 @@
 
-name: Publicar Portafolio y Semaforo 3D
+name: Publicar Portafolio y Proyectos 3D
 
 on:
   push:
@@ -29,38 +29,65 @@ jobs:
         with:
           node-version: 22
 
-      - name: Compilar y preparar proyectos
+      - name: Compilar proyectos y preparar página
+        shell: bash
         run: |
-          cd "$GITHUB_WORKSPACE"
+          set -e
 
           echo "Buscando carpeta TEMA 3..."
+
+          cd "$GITHUB_WORKSPACE"
 
           TEMA3_DIR=$(find . -maxdepth 1 -type d -name 'TEMA 3*' -print -quit)
 
           if [ -z "$TEMA3_DIR" ]; then
             echo "ERROR: No se encontró la carpeta TEMA 3."
+            ls -la
             exit 1
           fi
 
-          echo "Carpeta encontrada:"
-          printf '<%s>\n' "$TEMA3_DIR"
+          echo "Carpeta encontrada: $TEMA3_DIR"
 
-          PROYECTO="$TEMA3_DIR/3.1 Entorno 3D"
+          PROYECTO31="$GITHUB_WORKSPACE/$TEMA3_DIR/3.1 Entorno 3D"
+          PROYECTO32="$GITHUB_WORKSPACE/$TEMA3_DIR/3.2 Escena 3D"
 
-          echo "Verificando archivos..."
-          ls -la "$PROYECTO"
+          # =====================================
+          # PROYECTO 3.1 - SEMÁFORO Y CORAZÓN
+          # =====================================
 
-          test -f "$PROYECTO/package.json"
-          test -f "$PROYECTO/index.html"
-          test -f "$PROYECTO/main.js"
+          echo "Compilando proyecto 3.1..."
 
-          echo "Instalando dependencias y compilando..."
+          if [ ! -f "$PROYECTO31/package.json" ]; then
+            echo "ERROR: No se encontró package.json del proyecto 3.1."
+            exit 1
+          fi
 
-          cd "$PROYECTO"
+          cd "$PROYECTO31"
+
           npm install
           npm run build
 
-          echo "Preparando sitio..."
+          # =====================================
+          # PROYECTO 3.2 - ESCENA 3D
+          # =====================================
+
+          echo "Compilando proyecto 3.2..."
+
+          if [ ! -f "$PROYECTO32/package.json" ]; then
+            echo "ERROR: No se encontró package.json del proyecto 3.2."
+            exit 1
+          fi
+
+          cd "$PROYECTO32"
+
+          npm install
+          npm run build
+
+          # =====================================
+          # PREPARAR PÁGINA DE GITHUB PAGES
+          # =====================================
+
+          echo "Preparando archivos del sitio..."
 
           mkdir -p "$RUNNER_TEMP/site"
 
@@ -72,27 +99,55 @@ jobs:
             --exclude='node_modules' \
             --exclude='dist'
 
+          # =====================================
+          # COPIAR PROYECTO 3.1
+          # =====================================
+
+          echo "Publicando semáforo y corazón..."
+
           mkdir -p "$RUNNER_TEMP/site/entorno-3d"
 
-          cp -r "$PROYECTO/dist/." \
+          cp -r "$PROYECTO31/dist/." \
             "$RUNNER_TEMP/site/entorno-3d/"
+
+          # =====================================
+          # COPIAR PROYECTO 3.2
+          # =====================================
+
+          echo "Publicando escena 3D..."
+
+          mkdir -p "$RUNNER_TEMP/site/escena-3d"
+
+          cp -r "$PROYECTO32/dist/." \
+            "$RUNNER_TEMP/site/escena-3d/"
+
+          # =====================================
+          # FINALIZAR
+          # =====================================
 
           touch "$RUNNER_TEMP/site/.nojekyll"
 
-      - name: Subir archivos para GitHub Pages
+          echo "================================="
+          echo "PROYECTOS COMPILADOS CORRECTAMENTE"
+          echo "================================="
+
+          echo "Contenido de la página:"
+          ls -la "$RUNNER_TEMP/site"
+
+      - name: Subir archivos a GitHub Pages
         uses: actions/upload-pages-artifact@v3
         with:
           path: ${{ runner.temp }}/site
 
   deploy:
-    needs: build
-    runs-on: ubuntu-latest
-
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
 
+    runs-on: ubuntu-latest
+    needs: build
+
     steps:
-      - name: Publicar en GitHub Pages
+      - name: Publicar página
         id: deployment
         uses: actions/deploy-pages@v4
