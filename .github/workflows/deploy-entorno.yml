@@ -1,5 +1,6 @@
 
 
+
 name: Publicar Portafolio y Proyectos 3D
 
 on:
@@ -55,9 +56,7 @@ jobs:
           PROYECTO31="$GITHUB_WORKSPACE/$TEMA3_DIR/3.1 Entorno 3D"
           PROYECTO32="$GITHUB_WORKSPACE/$TEMA3_DIR/3.2 Escena 3D"
 
-          # =====================================
-          # PROYECTO 3.1 - SEMÁFORO Y CORAZÓN
-          # =====================================
+          # PROYECTO 3.1
 
           echo "Compilando proyecto 3.1..."
 
@@ -68,17 +67,15 @@ jobs:
 
           cd "$PROYECTO31"
 
-          npm ci
+          npm install
           npm run build
 
           if [ ! -f "dist/index.html" ]; then
-            echo "ERROR: El proyecto 3.1 no generó dist/index.html."
+            echo "ERROR: No se generó dist/index.html del proyecto 3.1."
             exit 1
           fi
 
-          # =====================================
-          # PROYECTO 3.2 - ESCENA 3D
-          # =====================================
+          # PROYECTO 3.2
 
           echo "Compilando proyecto 3.2..."
 
@@ -89,17 +86,15 @@ jobs:
 
           cd "$PROYECTO32"
 
-          npm ci
+          npm install
           npm run build
 
           if [ ! -f "dist/index.html" ]; then
-            echo "ERROR: El proyecto 3.2 no generó dist/index.html."
+            echo "ERROR: No se generó dist/index.html del proyecto 3.2."
             exit 1
           fi
 
-          # =====================================
-          # PREPARAR PÁGINA DE GITHUB PAGES
-          # =====================================
+          # PREPARAR PORTAFOLIO
 
           echo "Preparando archivos del sitio..."
 
@@ -113,9 +108,7 @@ jobs:
             --exclude='node_modules' \
             --exclude='dist'
 
-          # =====================================
-          # PUBLICAR PROYECTO 3.1
-          # =====================================
+          # COPIAR PROYECTO 3.1
 
           echo "Publicando semáforo y corazón..."
 
@@ -124,9 +117,7 @@ jobs:
           cp -r "$PROYECTO31/dist/." \
             "$RUNNER_TEMP/site/entorno-3d/"
 
-          # =====================================
-          # PUBLICAR PROYECTO 3.2
-          # =====================================
+          # COPIAR PROYECTO 3.2
 
           echo "Publicando escena 3D..."
 
@@ -135,42 +126,25 @@ jobs:
           cp -r "$PROYECTO32/dist/." \
             "$RUNNER_TEMP/site/escena-3d/"
 
-          # =====================================
           # VERIFICAR ARCHIVOS
-          # =====================================
 
-          echo "================================="
-          echo "VERIFICANDO ARCHIVOS PARA PUBLICAR"
-          echo "================================="
+          echo "Verificando archivos..."
 
-          echo "PORTAFOLIO:"
           test -f "$RUNNER_TEMP/site/index.html"
-
-          echo "PROYECTO 3.1:"
           test -f "$RUNNER_TEMP/site/entorno-3d/index.html"
-
-          echo "PROYECTO 3.2:"
           test -f "$RUNNER_TEMP/site/escena-3d/index.html"
 
-          echo "TODOS LOS INDEX.HTML EXISTEN"
+          echo "Los tres index.html existen."
 
-          # =====================================
-          # VERIFICAR ASSETS
-          # =====================================
+          # MOSTRAR CONTENIDO
 
-          echo "CONTENIDO COMPLETO:"
+          echo "Contenido completo de la página:"
 
           find "$RUNNER_TEMP/site" -maxdepth 3 -type f | sort
 
-          # =====================================
-          # FINALIZAR
-          # =====================================
-
           touch "$RUNNER_TEMP/site/.nojekyll"
 
-          echo "================================="
-          echo "PROYECTOS PREPARADOS CORRECTAMENTE"
-          echo "================================="
+          echo "PROYECTOS PREPARADOS CORRECTAMENTE."
 
       - name: Subir archivos a GitHub Pages
         uses: actions/upload-pages-artifact@v3
