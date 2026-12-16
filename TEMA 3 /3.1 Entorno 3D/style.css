@@ -1,4 +1,5 @@
 
+
 * {
     margin: 0;
     padding: 0;
@@ -7,26 +8,26 @@
 
 body {
     font-family: Arial, sans-serif;
-    background: #101522;
+    background: #101827;
     color: white;
-    min-height: 100vh;
     text-align: center;
+    min-height: 100vh;
 }
 
 header {
     padding: 25px 15px;
-    background: #182238;
-    border-bottom: 2px solid #344563;
+    background: #172b46;
+    border-bottom: 3px solid #20a4d8;
 }
 
 header h1 {
-    font-size: 25px;
-    letter-spacing: 2px;
+    font-size: 30px;
     margin-bottom: 10px;
 }
 
 header p {
-    color: #aebdd6;
+    color: #b9d9ee;
+    font-size: 17px;
 }
 
 main {
@@ -34,19 +35,29 @@ main {
     padding: 20px;
 }
 
+.informacion {
+    margin-bottom: 15px;
+}
+
+.informacion h2 {
+    color: #42c5ff;
+    margin-bottom: 10px;
+}
+
+.informacion p {
+    color: #d5dfeb;
+    line-height: 1.6;
+}
+
 #escena {
     width: 100%;
-    height: 580px;
-    max-width: 1200px;
-    margin: auto;
+    max-width: 1100px;
+    height: 550px;
+    margin: 20px auto;
     overflow: hidden;
+    border: 2px solid #2c85b5;
     border-radius: 15px;
-    background: radial-gradient(
-        circle,
-        #263858,
-        #101522 75%
-    );
-    border: 1px solid #344563;
+    background: #172b46;
 }
 
 #escena canvas {
@@ -55,37 +66,24 @@ main {
     height: 100%;
 }
 
-.informacion {
-    max-width: 800px;
-    margin: 25px auto;
-    padding: 20px;
-    background: #182238;
-    border-radius: 12px;
-}
-
-.informacion h2 {
-    margin-bottom: 12px;
-    color: #ff5364;
-}
-
-.informacion p {
-    color: #c3cfe0;
-    line-height: 1.6;
+.instruccion {
+    color: #a9c7dc;
+    margin: 15px;
 }
 
 footer {
     padding: 20px;
-    background: #182238;
-    color: #aebdd6;
+    background: #172b46;
+    color: #b9d9ee;
+    margin-top: 20px;
 }
 
 @media (max-width: 600px) {
     header h1 {
-        font-size: 19px;
+        font-size: 22px;
     }
 
     #escena {
-        height: 450px;
+        height: 420px;
     }
 }
-
