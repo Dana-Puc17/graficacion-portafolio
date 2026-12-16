@@ -1,20 +1,11 @@
 
-name: Publicar Portafolio, Entorno Virtual y Semaforo 3D
+
+name: Publicar Portafolio y Semaforo 3D
 
 on:
   push:
     branches:
       - main
-    paths:
-      - 'index.html'
-      - 'CSS/**'
-      - 'TEMA 1/**'
-      - 'TEMA 2/**'
-      - 'TEMA 3/**'
-      - 'TEMA 4/**'
-      - 'public/**'
-      - '.github/workflows/deploy-entorno.yml'
-
   workflow_dispatch:
 
 permissions:
@@ -23,18 +14,14 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: "pages"
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      # ==================================
-      # DESCARGAR REPOSITORIO
-      # ==================================
-
       - name: Descargar repositorio
         uses: actions/checkout@v4
 
@@ -43,104 +30,58 @@ jobs:
         with:
           node-version: 22
 
-      # ==================================
-      # VERIFICAR CARPETAS
-      # ==================================
-
-      - name: Verificar estructura del repositorio
+      - name: Verificar estructura del proyecto
         run: |
+          cd "$GITHUB_WORKSPACE"
+
+          echo "Contenido de la raíz:"
+          ls -la
+
           echo "Contenido de TEMA 3:"
           ls -la "TEMA 3"
 
-          echo "Contenido del proyecto:"
+          echo "Contenido de 3.1 Entorno 3D:"
           ls -la "TEMA 3/3.1 Entorno 3D"
 
           test -f "TEMA 3/3.1 Entorno 3D/package.json"
           test -f "TEMA 3/3.1 Entorno 3D/index.html"
+          test -f "TEMA 3/3.1 Entorno 3D/main.js"
 
-      # ==================================
-      # CONSTRUIR SEMAFORO Y CORAZON 3D
-      # ==================================
-
-      - name: Instalar dependencias del Semaforo 3D
+      - name: Compilar Semaforo 3D
+        working-directory: TEMA 3/3.1 Entorno 3D
         run: |
-          cd "TEMA 3/3.1 Entorno 3D"
           npm install
-
-      - name: Construir Semaforo y Corazon 3D
-        run: |
-          cd "TEMA 3/3.1 Entorno 3D"
           npm run build
 
-      # ==================================
-      # CONSTRUIR ENTORNO VIRTUAL
-      # SOLO SI EXISTE LA CARPETA
-      # ==================================
-
-      - name: Instalar y construir Entorno Virtual
-        run: |
-          if [ -f "TEMA 4/AA Proyecto de asignatura/package.json" ]; then
-            cd "TEMA 4/AA Proyecto de asignatura"
-            npm install
-            npm run build
-          else
-            echo "No se encontró el proyecto anterior."
-            echo "Se conservarán los archivos existentes del repositorio."
-          fi
-
-      # ==================================
-      # PREPARAR SITIO COMPLETO
-      # ==================================
-
-      - name: Preparar sitio completo
+      - name: Preparar sitio web
         run: |
           mkdir -p "$RUNNER_TEMP/site"
 
-          rsync -a \
-            --exclude='.git/' \
-            --exclude='.github/' \
-            --exclude='node_modules/' \
-            --exclude='dist/' \
-            ./ "$RUNNER_TEMP/site/"
+          rsync -av ./ "$RUNNER_TEMP/site/" \
+            --exclude='.git' \
+            --exclude='.github' \
+            --exclude='node_modules' \
+            --exclude='dist'
 
-          # Publicar Semaforo y Corazon 3D
           mkdir -p "$RUNNER_TEMP/site/entorno-3d"
 
-          cp -r \
-            "TEMA 3/3.1 Entorno 3D/dist/." \
+          cp -r "TEMA 3/3.1 Entorno 3D/dist/." \
             "$RUNNER_TEMP/site/entorno-3d/"
-
-          # Publicar Entorno Virtual si fue construido
-          if [ -d "TEMA 4/AA Proyecto de asignatura/dist" ]; then
-            mkdir -p "$RUNNER_TEMP/site/entorno-virtual"
-
-            cp -r \
-              "TEMA 4/AA Proyecto de asignatura/dist/." \
-              "$RUNNER_TEMP/site/entorno-virtual/"
-          fi
 
           touch "$RUNNER_TEMP/site/.nojekyll"
 
-      # ==================================
-      # SUBIR ARCHIVOS
-      # ==================================
-
-      - name: Subir sitio a GitHub Pages
+      - name: Subir archivos para GitHub Pages
         uses: actions/upload-pages-artifact@v3
         with:
           path: ${{ runner.temp }}/site
 
-  # ==================================
-  # PUBLICAR EN GITHUB PAGES
-  # ==================================
-
   deploy:
-    runs-on: ubuntu-latest
-    needs: build
-
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+
+    runs-on: ubuntu-latest
+    needs: build
 
     steps:
       - name: Publicar en GitHub Pages
