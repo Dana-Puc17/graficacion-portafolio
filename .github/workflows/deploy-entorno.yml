@@ -1,5 +1,4 @@
 
-
 name: Publicar Portafolio y Semaforo 3D
 
 on:
@@ -14,7 +13,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "pages"
+  group: pages
   cancel-in-progress: true
 
 jobs:
@@ -30,32 +29,42 @@ jobs:
         with:
           node-version: 22
 
-      - name: Verificar estructura del proyecto
+      - name: Compilar y preparar proyectos
         run: |
           cd "$GITHUB_WORKSPACE"
 
-          echo "Contenido de la raíz:"
-          ls -la
+          echo "Buscando carpeta TEMA 3..."
 
-          echo "Contenido de TEMA 3:"
-          ls -la "TEMA 3"
+          TEMA3_DIR=$(find . -maxdepth 1 -type d -name 'TEMA 3*' -print -quit)
 
-          echo "Contenido de 3.1 Entorno 3D:"
-          ls -la "TEMA 3/3.1 Entorno 3D"
+          if [ -z "$TEMA3_DIR" ]; then
+            echo "ERROR: No se encontró la carpeta TEMA 3."
+            exit 1
+          fi
 
-          test -f "TEMA 3/3.1 Entorno 3D/package.json"
-          test -f "TEMA 3/3.1 Entorno 3D/index.html"
-          test -f "TEMA 3/3.1 Entorno 3D/main.js"
+          echo "Carpeta encontrada:"
+          printf '<%s>\n' "$TEMA3_DIR"
 
-      - name: Compilar Semaforo 3D
-        working-directory: TEMA 3/3.1 Entorno 3D
-        run: |
+          PROYECTO="$TEMA3_DIR/3.1 Entorno 3D"
+
+          echo "Verificando archivos..."
+          ls -la "$PROYECTO"
+
+          test -f "$PROYECTO/package.json"
+          test -f "$PROYECTO/index.html"
+          test -f "$PROYECTO/main.js"
+
+          echo "Instalando dependencias y compilando..."
+
+          cd "$PROYECTO"
           npm install
           npm run build
 
-      - name: Preparar sitio web
-        run: |
+          echo "Preparando sitio..."
+
           mkdir -p "$RUNNER_TEMP/site"
+
+          cd "$GITHUB_WORKSPACE"
 
           rsync -av ./ "$RUNNER_TEMP/site/" \
             --exclude='.git' \
@@ -65,7 +74,7 @@ jobs:
 
           mkdir -p "$RUNNER_TEMP/site/entorno-3d"
 
-          cp -r "TEMA 3/3.1 Entorno 3D/dist/." \
+          cp -r "$PROYECTO/dist/." \
             "$RUNNER_TEMP/site/entorno-3d/"
 
           touch "$RUNNER_TEMP/site/.nojekyll"
@@ -76,12 +85,12 @@ jobs:
           path: ${{ runner.temp }}/site
 
   deploy:
+    needs: build
+    runs-on: ubuntu-latest
+
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-
-    runs-on: ubuntu-latest
-    needs: build
 
     steps:
       - name: Publicar en GitHub Pages
