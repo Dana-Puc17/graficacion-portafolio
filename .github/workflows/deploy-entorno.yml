@@ -40,9 +40,6 @@ jobs:
         with:
           node-version: 22
 
-      # ==================================
-      # CONSTRUIR ENTORNO VIRTUAL
-      # ==================================
 
       - name: Instalar dependencias del Entorno Virtual
         working-directory: 'TEMA 4/AA Proyecto de asignatura'
@@ -52,21 +49,14 @@ jobs:
         working-directory: 'TEMA 4/AA Proyecto de asignatura'
         run: npm run build
 
-      # ==================================
-      # CONSTRUIR SEMAFORO Y CORAZON 3D
-      # ==================================
 
       - name: Instalar dependencias del Semaforo 3D
-        working-directory: 'TEMA 4/AA 3.1 Entorno 3D'
+        working-directory: 'TEMA 3/3.1 Entorno 3D'
         run: npm install
 
       - name: Construir Semaforo y Corazon 3D
-        working-directory: 'TEMA 4/AA 3.1 Entorno 3D'
+        working-directory: 'TEMA 3/3.1 Entorno 3D'
         run: npm run build
-
-      # ==================================
-      # PREPARAR SITIO COMPLETO
-      # ==================================
 
       - name: Preparar sitio completo
         run: |
@@ -90,14 +80,12 @@ jobs:
           mkdir -p "$RUNNER_TEMP/site/entorno-3d"
 
           cp -r \
-            "TEMA 4/AA 3.1 Entorno 3D/dist/." \
+            "TEMA 3/3.1 Entorno 3D/dist/." \
             "$RUNNER_TEMP/site/entorno-3d/"
 
           touch "$RUNNER_TEMP/site/.nojekyll"
 
-      # ==================================
-      # SUBIR A GITHUB PAGES
-      # ==================================
+   
 
       - name: Subir sitio a GitHub Pages
         uses: actions/upload-pages-artifact@v3
