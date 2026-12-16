@@ -1,4 +1,5 @@
 
+
 name: Publicar Portafolio y Proyectos 3D
 
 on:
@@ -28,6 +29,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
 
       - name: Compilar proyectos y preparar página
         shell: bash
@@ -64,8 +68,13 @@ jobs:
 
           cd "$PROYECTO31"
 
-          npm install
+          npm ci
           npm run build
+
+          if [ ! -f "dist/index.html" ]; then
+            echo "ERROR: El proyecto 3.1 no generó dist/index.html."
+            exit 1
+          fi
 
           # =====================================
           # PROYECTO 3.2 - ESCENA 3D
@@ -80,8 +89,13 @@ jobs:
 
           cd "$PROYECTO32"
 
-          npm install
+          npm ci
           npm run build
+
+          if [ ! -f "dist/index.html" ]; then
+            echo "ERROR: El proyecto 3.2 no generó dist/index.html."
+            exit 1
+          fi
 
           # =====================================
           # PREPARAR PÁGINA DE GITHUB PAGES
@@ -100,7 +114,7 @@ jobs:
             --exclude='dist'
 
           # =====================================
-          # COPIAR PROYECTO 3.1
+          # PUBLICAR PROYECTO 3.1
           # =====================================
 
           echo "Publicando semáforo y corazón..."
@@ -111,7 +125,7 @@ jobs:
             "$RUNNER_TEMP/site/entorno-3d/"
 
           # =====================================
-          # COPIAR PROYECTO 3.2
+          # PUBLICAR PROYECTO 3.2
           # =====================================
 
           echo "Publicando escena 3D..."
@@ -122,17 +136,41 @@ jobs:
             "$RUNNER_TEMP/site/escena-3d/"
 
           # =====================================
+          # VERIFICAR ARCHIVOS
+          # =====================================
+
+          echo "================================="
+          echo "VERIFICANDO ARCHIVOS PARA PUBLICAR"
+          echo "================================="
+
+          echo "PORTAFOLIO:"
+          test -f "$RUNNER_TEMP/site/index.html"
+
+          echo "PROYECTO 3.1:"
+          test -f "$RUNNER_TEMP/site/entorno-3d/index.html"
+
+          echo "PROYECTO 3.2:"
+          test -f "$RUNNER_TEMP/site/escena-3d/index.html"
+
+          echo "TODOS LOS INDEX.HTML EXISTEN"
+
+          # =====================================
+          # VERIFICAR ASSETS
+          # =====================================
+
+          echo "CONTENIDO COMPLETO:"
+
+          find "$RUNNER_TEMP/site" -maxdepth 3 -type f | sort
+
+          # =====================================
           # FINALIZAR
           # =====================================
 
           touch "$RUNNER_TEMP/site/.nojekyll"
 
           echo "================================="
-          echo "PROYECTOS COMPILADOS CORRECTAMENTE"
+          echo "PROYECTOS PREPARADOS CORRECTAMENTE"
           echo "================================="
-
-          echo "Contenido de la página:"
-          ls -la "$RUNNER_TEMP/site"
 
       - name: Subir archivos a GitHub Pages
         uses: actions/upload-pages-artifact@v3
