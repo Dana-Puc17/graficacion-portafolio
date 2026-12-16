@@ -1,12 +1,14 @@
+
 {
-  "name": "aa3.3-proyecto-3d",
+  "name": "aa3-3-proyecto-3d",
   "version": "1.0.0",
-  "description": "Proyecto 3D con Three.js",
+  "description": "Proyecto 3D desarrollado con Three.js",
   "license": "ISC",
-  "author": "Dana Maria Puc Cauich",
   "type": "module",
   "scripts": {
-    "dev": "vite"
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
   },
   "dependencies": {
     "three": "^0.187.0"
