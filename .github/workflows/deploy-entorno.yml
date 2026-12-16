@@ -1,5 +1,4 @@
 
-
 name: Publicar Portafolio, Entorno Virtual y Semaforo 3D
 
 on:
@@ -32,6 +31,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # ==================================
+      # DESCARGAR REPOSITORIO
+      # ==================================
+
       - name: Descargar repositorio
         uses: actions/checkout@v4
 
@@ -40,23 +43,54 @@ jobs:
         with:
           node-version: 22
 
+      # ==================================
+      # VERIFICAR CARPETAS
+      # ==================================
 
-      - name: Instalar dependencias del Entorno Virtual
-        working-directory: 'TEMA 4/AA Proyecto de asignatura'
-        run: npm install
+      - name: Verificar estructura del repositorio
+        run: |
+          echo "Contenido de TEMA 3:"
+          ls -la "TEMA 3"
 
-      - name: Construir Entorno Virtual
-        working-directory: 'TEMA 4/AA Proyecto de asignatura'
-        run: npm run build
+          echo "Contenido del proyecto:"
+          ls -la "TEMA 3/3.1 Entorno 3D"
 
+          test -f "TEMA 3/3.1 Entorno 3D/package.json"
+          test -f "TEMA 3/3.1 Entorno 3D/index.html"
+
+      # ==================================
+      # CONSTRUIR SEMAFORO Y CORAZON 3D
+      # ==================================
 
       - name: Instalar dependencias del Semaforo 3D
-        working-directory: 'TEMA 3/3.1 Entorno 3D'
-        run: npm install
+        run: |
+          cd "TEMA 3/3.1 Entorno 3D"
+          npm install
 
       - name: Construir Semaforo y Corazon 3D
-        working-directory: 'TEMA 3/3.1 Entorno 3D'
-        run: npm run build
+        run: |
+          cd "TEMA 3/3.1 Entorno 3D"
+          npm run build
+
+      # ==================================
+      # CONSTRUIR ENTORNO VIRTUAL
+      # SOLO SI EXISTE LA CARPETA
+      # ==================================
+
+      - name: Instalar y construir Entorno Virtual
+        run: |
+          if [ -f "TEMA 4/AA Proyecto de asignatura/package.json" ]; then
+            cd "TEMA 4/AA Proyecto de asignatura"
+            npm install
+            npm run build
+          else
+            echo "No se encontró el proyecto anterior."
+            echo "Se conservarán los archivos existentes del repositorio."
+          fi
+
+      # ==================================
+      # PREPARAR SITIO COMPLETO
+      # ==================================
 
       - name: Preparar sitio completo
         run: |
@@ -69,13 +103,6 @@ jobs:
             --exclude='dist/' \
             ./ "$RUNNER_TEMP/site/"
 
-          # Publicar Entorno Virtual
-          mkdir -p "$RUNNER_TEMP/site/entorno-virtual"
-
-          cp -r \
-            "TEMA 4/AA Proyecto de asignatura/dist/." \
-            "$RUNNER_TEMP/site/entorno-virtual/"
-
           # Publicar Semaforo y Corazon 3D
           mkdir -p "$RUNNER_TEMP/site/entorno-3d"
 
@@ -83,14 +110,29 @@ jobs:
             "TEMA 3/3.1 Entorno 3D/dist/." \
             "$RUNNER_TEMP/site/entorno-3d/"
 
+          # Publicar Entorno Virtual si fue construido
+          if [ -d "TEMA 4/AA Proyecto de asignatura/dist" ]; then
+            mkdir -p "$RUNNER_TEMP/site/entorno-virtual"
+
+            cp -r \
+              "TEMA 4/AA Proyecto de asignatura/dist/." \
+              "$RUNNER_TEMP/site/entorno-virtual/"
+          fi
+
           touch "$RUNNER_TEMP/site/.nojekyll"
 
-   
+      # ==================================
+      # SUBIR ARCHIVOS
+      # ==================================
 
       - name: Subir sitio a GitHub Pages
         uses: actions/upload-pages-artifact@v3
         with:
           path: ${{ runner.temp }}/site
+
+  # ==================================
+  # PUBLICAR EN GITHUB PAGES
+  # ==================================
 
   deploy:
     runs-on: ubuntu-latest
@@ -104,4 +146,3 @@ jobs:
       - name: Publicar en GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-
