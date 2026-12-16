@@ -1,6 +1,6 @@
 
 {
-  "name": "semaforo-corazon-3d",
+  "name": "entorno-virtual-interactivo-3d",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -16,4 +16,3 @@
     "vite": "^7.3.8"
   }
 }
-
