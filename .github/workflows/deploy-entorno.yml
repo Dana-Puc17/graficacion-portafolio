@@ -1,5 +1,6 @@
 
-name: Publicar Portafolio y Proyectos 3D
+
+name: Publicar todos los proyectos en GitHub Pages
 
 on:
   push:
@@ -32,156 +33,75 @@ jobs:
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Compilar los tres proyectos y preparar página
-        shell: bash
+      - name: Preparar carpeta del sitio
         run: |
-          set -e
-
-          cd "$GITHUB_WORKSPACE"
-
-          echo "=================================="
-          echo "BUSCANDO CARPETA TEMA 3"
-          echo "=================================="
-
-          TEMA3_DIR=$(find . -maxdepth 1 -type d -name 'TEMA 3*' -print -quit)
-
-          if [ -z "$TEMA3_DIR" ]; then
-            echo "ERROR: No se encontró TEMA 3."
-            ls -la
-            exit 1
-          fi
-
-          echo "Carpeta encontrada: $TEMA3_DIR"
-
-          PROYECTO31="$GITHUB_WORKSPACE/$TEMA3_DIR/3.1 Entorno 3D"
-          PROYECTO32="$GITHUB_WORKSPACE/$TEMA3_DIR/3.2 Escena 3D"
-          PROYECTO33="$GITHUB_WORKSPACE/$TEMA3_DIR/3.3 Proyecto 3D"
-
-          # ==================================
-          # PROYECTO 3.1
-          # ==================================
-
-          echo "COMPILANDO PROYECTO 3.1"
-
-          if [ ! -f "$PROYECTO31/package.json" ]; then
-            echo "ERROR: No se encontró package.json del proyecto 3.1."
-            exit 1
-          fi
-
-          cd "$PROYECTO31"
-
-          npm install
-          npm run build
-
-          test -f dist/index.html
-
-          # ==================================
-          # PROYECTO 3.2
-          # ==================================
-
-          echo "COMPILANDO PROYECTO 3.2"
-
-          if [ ! -f "$PROYECTO32/package.json" ]; then
-            echo "ERROR: No se encontró package.json del proyecto 3.2."
-            exit 1
-          fi
-
-          cd "$PROYECTO32"
-
-          npm install
-          npm run build
-
-          test -f dist/index.html
-
-          # ==================================
-          # PROYECTO 3.3
-          # ==================================
-
-          echo "COMPILANDO PROYECTO 3.3"
-
-          if [ ! -f "$PROYECTO33/package.json" ]; then
-            echo "ERROR: No se encontró package.json del proyecto 3.3."
-            exit 1
-          fi
-
-          cd "$PROYECTO33"
-
-          npm install
-          npm run build
-
-          test -f dist/index.html
-
-          # ==================================
-          # PREPARAR PORTAFOLIO
-          # ==================================
-
-          echo "PREPARANDO ARCHIVOS DEL SITIO"
-
           mkdir -p "$RUNNER_TEMP/site"
-
-          cd "$GITHUB_WORKSPACE"
 
           rsync -av ./ "$RUNNER_TEMP/site/" \
             --exclude='.git' \
             --exclude='.github' \
             --exclude='node_modules' \
-            --exclude='dist'
+            --exclude='dist' \
+            --exclude='*.log'
 
-          # ==================================
-          # COPIAR PROYECTO 3.1
-          # ==================================
+      - name: Compilar proyectos
+        shell: bash
+        run: |
+          set -e
 
-          echo "PUBLICANDO PROYECTO 3.1"
+          SITE="$RUNNER_TEMP/site"
 
-          mkdir -p "$RUNNER_TEMP/site/entorno-3d"
+          TEMA3_DIR=$(find . -maxdepth 1 -type d -name 'TEMA 3*' -print -quit)
 
-          cp -r "$PROYECTO31/dist/." \
-            "$RUNNER_TEMP/site/entorno-3d/"
+          if [ -z "$TEMA3_DIR" ]; then
+            echo "No se encontró la carpeta TEMA 3."
+            exit 1
+          fi
 
-          # ==================================
-          # COPIAR PROYECTO 3.2
-          # ==================================
+          # PROYECTO 3.1
+          PROYECTO31="$TEMA3_DIR/3.1 Entorno 3D"
+          cd "$GITHUB_WORKSPACE/$PROYECTO31"
+          npm install --no-audit --no-fund
+          npm run build
+          mkdir -p "$SITE/entorno-3d"
+          cp -R dist/. "$SITE/entorno-3d/"
 
-          echo "PUBLICANDO PROYECTO 3.2"
+          # PROYECTO 3.2
+          PROYECTO32="$GITHUB_WORKSPACE/$TEMA3_DIR/3.2 Escena 3D"
+          cd "$PROYECTO32"
+          npm install --no-audit --no-fund
+          npm run build
+          mkdir -p "$SITE/escena-3d"
+          cp -R dist/. "$SITE/escena-3d/"
 
-          mkdir -p "$RUNNER_TEMP/site/escena-3d"
+          # PROYECTO 3.3
+          PROYECTO33="$GITHUB_WORKSPACE/$TEMA3_DIR/3.3 Proyecto 3D"
+          cd "$PROYECTO33"
+          npm install --no-audit --no-fund
+          npm run build
+          mkdir -p "$SITE/proyecto-3d"
+          cp -R dist/. "$SITE/proyecto-3d/"
 
-          cp -r "$PROYECTO32/dist/." \
-            "$RUNNER_TEMP/site/escena-3d/"
+          # TEMA 4 - AA PROYECTO DE ASIGNATURA
+          PROYECTO_AA="$GITHUB_WORKSPACE/TEMA 4/AA Proyecto de asignatura"
+          cd "$PROYECTO_AA"
+          npm install --no-audit --no-fund
+          npm run build
+          mkdir -p "$SITE/TEMA 4/AA Proyecto de asignatura"
+          cp -R dist/. "$SITE/TEMA 4/AA Proyecto de asignatura/"
 
-          # ==================================
-          # COPIAR PROYECTO 3.3
-          # ==================================
+          # VERIFICAR ARCHIVOS
+          echo "Verificando proyectos publicados..."
 
-          echo "PUBLICANDO PROYECTO 3.3"
+          test -f "$SITE/index.html"
+          test -f "$SITE/entorno-3d/index.html"
+          test -f "$SITE/escena-3d/index.html"
+          test -f "$SITE/proyecto-3d/index.html"
+          test -f "$SITE/TEMA 4/AA Proyecto de asignatura/index.html"
 
-          mkdir -p "$RUNNER_TEMP/site/proyecto-3d"
+          echo "Todos los proyectos están preparados."
 
-          cp -r "$PROYECTO33/dist/." \
-            "$RUNNER_TEMP/site/proyecto-3d/"
-
-          # ==================================
-          # VERIFICAR PUBLICACIÓN
-          # ==================================
-
-          echo "VERIFICANDO ARCHIVOS"
-
-          test -f "$RUNNER_TEMP/site/index.html"
-          test -f "$RUNNER_TEMP/site/entorno-3d/index.html"
-          test -f "$RUNNER_TEMP/site/escena-3d/index.html"
-          test -f "$RUNNER_TEMP/site/proyecto-3d/index.html"
-
-          touch "$RUNNER_TEMP/site/.nojekyll"
-
-          echo "=================================="
-          echo "LOS CUATRO INDEX.HTML EXISTEN"
-          echo "=================================="
-
-          find "$RUNNER_TEMP/site" -maxdepth 3 -type f | sort
-
-          echo "PUBLICACIÓN PREPARADA CORRECTAMENTE"
-
-      - name: Subir archivos a GitHub Pages
+      - name: Subir archivos de GitHub Pages
         uses: actions/upload-pages-artifact@v3
         with:
           path: ${{ runner.temp }}/site
@@ -195,6 +115,6 @@ jobs:
     needs: build
 
     steps:
-      - name: Publicar página
+      - name: Publicar en GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
