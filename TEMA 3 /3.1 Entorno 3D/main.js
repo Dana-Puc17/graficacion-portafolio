@@ -1,16 +1,18 @@
 
-
 import * as THREE from 'three';
+import './style.css';
 
-// =====================================
-// 1. CONFIGURACIÓN DE LA ESCENA
-// =====================================
-
+// ESCENA
 const contenedor = document.getElementById('escena');
 
-const escena = new THREE.Scene();
-escena.background = new THREE.Color(0x101522);
+if (!contenedor) {
+    throw new Error('No se encontró el contenedor escena');
+}
 
+const escena = new THREE.Scene();
+escena.background = new THREE.Color(0x101827);
+
+// CÁMARA
 const camara = new THREE.PerspectiveCamera(
     45,
     contenedor.clientWidth / contenedor.clientHeight,
@@ -18,12 +20,12 @@ const camara = new THREE.PerspectiveCamera(
     1000
 );
 
-camara.position.set(0, 2, 12);
-camara.lookAt(0, 0, 0);
+camara.position.set(0, 5, 15);
+camara.lookAt(0, 2, 0);
 
+// RENDERIZADOR
 const renderizador = new THREE.WebGLRenderer({
-    antialias: true,
-    alpha: false
+    antialias: true
 });
 
 renderizador.setSize(
@@ -31,322 +33,181 @@ renderizador.setSize(
     contenedor.clientHeight
 );
 
-renderizador.setPixelRatio(
-    Math.min(window.devicePixelRatio, 2)
-);
-
+renderizador.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderizador.shadowMap.enabled = true;
 renderizador.shadowMap.type = THREE.PCFSoftShadowMap;
 
-renderizador.outputColorSpace = THREE.SRGBColorSpace;
-renderizador.toneMapping = THREE.ACESFilmicToneMapping;
-
 contenedor.appendChild(renderizador.domElement);
 
-// =====================================
-// 2. ILUMINACIÓN
-// =====================================
+// ILUMINACIÓN
+const luzAmbiente = new THREE.AmbientLight(0xffffff, 2);
+escena.add(luzAmbiente);
 
-const luzAmbiental = new THREE.AmbientLight(
-    0xffffff,
-    2
-);
-
-escena.add(luzAmbiental);
-
-const luzPrincipal = new THREE.DirectionalLight(
-    0xffffff,
-    3
-);
-
-luzPrincipal.position.set(3, 7, 8);
+const luzPrincipal = new THREE.DirectionalLight(0xffffff, 3);
+luzPrincipal.position.set(5, 10, 8);
 luzPrincipal.castShadow = true;
-
 escena.add(luzPrincipal);
 
-const luzAzul = new THREE.PointLight(
-    0x397bff,
-    25,
-    15
-);
-
-luzAzul.position.set(-5, 2, 3);
-escena.add(luzAzul);
-
-// =====================================
-// 3. MATERIALES
-// =====================================
-
-const materialNegro = new THREE.MeshStandardMaterial({
-    color: 0x151515,
-    metalness: 0.5,
-    roughness: 0.35
-});
-
-const materialMetal = new THREE.MeshStandardMaterial({
-    color: 0x687386,
-    metalness: 0.8,
-    roughness: 0.25
-});
-
-const materialRojo = new THREE.MeshStandardMaterial({
-    color: 0xff0000,
-    emissive: 0xff0000,
-    emissiveIntensity: 2
-});
-
-const materialAmarillo = new THREE.MeshStandardMaterial({
-    color: 0xffff00,
-    emissive: 0xffff00,
-    emissiveIntensity: 2
-});
-
-const materialVerde = new THREE.MeshStandardMaterial({
-    color: 0x00ff00,
-    emissive: 0x00ff00,
-    emissiveIntensity: 2
-});
-
-// =====================================
-// 4. CREAR SEMÁFORO 3D
-// =====================================
-
-const semaforo = new THREE.Group();
-
-escena.add(semaforo);
-
-// Caja principal
-
-const caja = new THREE.Mesh(
-    new THREE.BoxGeometry(1.35, 3.5, 0.9),
-    materialNegro
-);
-
-caja.castShadow = true;
-caja.receiveShadow = true;
-
-semaforo.add(caja);
-
-// Posición de las luces
-
-const posiciones = [1.05, 0, -1.05];
-
-const materialesLuces = [
-    materialRojo,
-    materialAmarillo,
-    materialVerde
-];
-
-const luces = [];
-
-for (let i = 0; i < 3; i++) {
-
-    // Aro exterior
-
-    const aro = new THREE.Mesh(
-        new THREE.TorusGeometry(0.43, 0.07, 16, 48),
-        materialMetal
-    );
-
-    aro.position.set(0, posiciones[i], 0.49);
-    semaforo.add(aro);
-
-    // Luz interior
-
-    const luz = new THREE.Mesh(
-        new THREE.SphereGeometry(0.34, 32, 32),
-        materialesLuces[i]
-    );
-
-    luz.position.set(0, posiciones[i], 0.52);
-
-    semaforo.add(luz);
-
-    luces.push(luz);
-}
-
-// Soporte del semáforo
-
-const poste = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.12, 0.12, 2.5, 24),
-    materialMetal
-);
-
-poste.position.set(0, -3, 0);
-semaforo.add(poste);
-
-// Base del poste
-
-const base = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.65, 0.65, 0.25, 32),
-    materialMetal
-);
-
-base.position.set(0, -4.25, 0);
-semaforo.add(base);
-
-// Ubicación del semáforo
-
-semaforo.position.set(-3, 0, 0);
-
-// =====================================
-// 5. CREAR CORAZÓN 3D
-// =====================================
-
-const corazonGrupo = new THREE.Group();
-
-escena.add(corazonGrupo);
-
-// Forma del corazón
-
-const formaCorazon = new THREE.Shape();
-
-formaCorazon.moveTo(0, -1);
-
-formaCorazon.bezierCurveTo(
-    -0.2, -0.5,
-    -1.8, 0.3,
-    -1.4, 1.2
-);
-
-formaCorazon.bezierCurveTo(
-    -1.1, 2.1,
-    -0.1, 2.1,
-    0, 1.35
-);
-
-formaCorazon.bezierCurveTo(
-    0.1, 2.1,
-    1.1, 2.1,
-    1.4, 1.2
-);
-
-formaCorazon.bezierCurveTo(
-    1.8, 0.3,
-    0.2, -0.5,
-    0, -1
-);
-
-// Extrusión para darle volumen
-
-const geometriaCorazon = new THREE.ExtrudeGeometry(
-    formaCorazon,
-    {
-        depth: 0.65,
-        bevelEnabled: true,
-        bevelSegments: 5,
-        steps: 2,
-        bevelSize: 0.12,
-        bevelThickness: 0.12,
-        curveSegments: 24
-    }
-);
-
-geometriaCorazon.center();
-
-const materialCorazon = new THREE.MeshPhysicalMaterial({
-    color: 0xff1744,
-    metalness: 0.25,
-    roughness: 0.2,
-    clearcoat: 1,
-    clearcoatRoughness: 0.1
-});
-
-const corazon = new THREE.Mesh(
-    geometriaCorazon,
-    materialCorazon
-);
-
-corazon.castShadow = true;
-corazon.receiveShadow = true;
-
-corazonGrupo.add(corazon);
-
-corazonGrupo.position.set(3, 0, 0);
-
-// =====================================
-// 6. SUELO
-// =====================================
-
-const suelo = new THREE.Mesh(
+// PISO
+const piso = new THREE.Mesh(
     new THREE.PlaneGeometry(30, 30),
     new THREE.MeshStandardMaterial({
-        color: 0x182238,
+        color: 0x26374d,
         roughness: 0.8
     })
 );
 
-suelo.rotation.x = -Math.PI / 2;
-suelo.position.y = -4.5;
-suelo.receiveShadow = true;
+piso.rotation.x = -Math.PI / 2;
+piso.position.y = -0.1;
+piso.receiveShadow = true;
+escena.add(piso);
 
-escena.add(suelo);
+// GRUPO DEL SEMÁFORO
+const semaforo = new THREE.Group();
+semaforo.position.x = -3.5;
+escena.add(semaforo);
 
-// =====================================
-// 7. ANIMACIÓN DE LAS LUCES
-// =====================================
+// POSTE
+const poste = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.12, 0.12, 4, 24),
+    new THREE.MeshStandardMaterial({ color: 0x777777 })
+);
 
-let tiempoLuces = 0;
-let estadoLuz = 0;
+poste.position.y = 2;
+poste.castShadow = true;
+semaforo.add(poste);
 
-function actualizarLuces(delta) {
+// CUERPO DEL SEMÁFORO
+const cuerpo = new THREE.Mesh(
+    new THREE.BoxGeometry(1.5, 3.5, 0.9),
+    new THREE.MeshStandardMaterial({ color: 0x151515 })
+);
 
-    tiempoLuces += delta;
+cuerpo.position.y = 4.5;
+cuerpo.castShadow = true;
+semaforo.add(cuerpo);
 
-    if (tiempoLuces >= 2) {
+// LUCES DEL SEMÁFORO
+const luces = [];
 
-        tiempoLuces = 0;
+const colores = [
+    0xff2020,
+    0xffcc00,
+    0x00ff55
+];
 
-        estadoLuz = (estadoLuz + 1) % 3;
+for (let i = 0; i < 3; i++) {
 
-        luces.forEach((luz, indice) => {
+    const luz = new THREE.Mesh(
+        new THREE.SphereGeometry(0.38, 32, 32),
+        new THREE.MeshStandardMaterial({
+            color: colores[i],
+            emissive: colores[i],
+            emissiveIntensity: 1.5
+        })
+    );
 
-            luz.material = indice === estadoLuz
-                ? materialesLuces[indice]
-                : materialNegro;
+    luz.position.set(0, 5.5 - i * 1.05, 0.5);
 
-        });
-    }
+    semaforo.add(luz);
+    luces.push(luz);
 }
 
-// =====================================
-// 8. ANIMACIÓN GENERAL
-// =====================================
+// GRUPO DEL CORAZÓN
+const corazon = new THREE.Group();
+corazon.position.x = 3.5;
+corazon.position.y = 3;
+escena.add(corazon);
 
+// FORMA DEL CORAZÓN
+const forma = new THREE.Shape();
+
+forma.moveTo(0, 0.4);
+forma.bezierCurveTo(-1.5, 1.8, -2.5, 0.5, 0, -1.7);
+forma.bezierCurveTo(2.5, 0.5, 1.5, 1.8, 0, 0.4);
+
+const geometriaCorazon = new THREE.ExtrudeGeometry(forma, {
+    depth: 0.6,
+    bevelEnabled: true,
+    bevelSegments: 5,
+    steps: 2,
+    bevelSize: 0.12,
+    bevelThickness: 0.12,
+    curveSegments: 24
+});
+
+geometriaCorazon.center();
+
+const materialCorazon = new THREE.MeshStandardMaterial({
+    color: 0xff1744,
+    metalness: 0.25,
+    roughness: 0.3
+});
+
+const objetoCorazon = new THREE.Mesh(
+    geometriaCorazon,
+    materialCorazon
+);
+
+objetoCorazon.scale.set(1.1, 1.1, 1.1);
+objetoCorazon.castShadow = true;
+
+corazon.add(objetoCorazon);
+
+// BASES
+function crearBase(x) {
+
+    const base = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.2, 1.4, 0.25, 32),
+        new THREE.MeshStandardMaterial({
+            color: 0x52677e,
+            metalness: 0.5,
+            roughness: 0.4
+        })
+    );
+
+    base.position.set(x, 0.05, 0);
+    base.castShadow = true;
+    escena.add(base);
+}
+
+crearBase(-3.5);
+crearBase(3.5);
+
+// RELOJ DE ANIMACIÓN
 const reloj = new THREE.Clock();
 
+// ANIMACIÓN
 function animar() {
 
     requestAnimationFrame(animar);
 
-    const delta = reloj.getDelta();
+    const tiempo = reloj.getElapsedTime();
 
-    // Giro del semáforo
+    // Rotación del semáforo
+    semaforo.rotation.y = tiempo * 0.7;
 
-    semaforo.rotation.y += delta * 0.65;
+    // Rotación del corazón
+    corazon.rotation.y = tiempo * 0.8;
+    corazon.rotation.x = Math.sin(tiempo) * 0.15;
 
-    // Giro del corazón
+    // Parpadeo de luces
+    luces.forEach((luz, i) => {
 
-    corazonGrupo.rotation.y += delta * 0.8;
+        const parpadeo = Math.sin(tiempo * 3 + i * 2) > 0;
 
-    // Movimiento suave del corazón
+        luz.material.emissiveIntensity =
+            parpadeo ? 2.5 : 0.3;
 
-    corazonGrupo.position.y =
-        Math.sin(reloj.elapsedTime * 2) * 0.15;
-
-    // Parpadeo y cambio de luces
-
-    actualizarLuces(delta);
+        luz.scale.setScalar(parpadeo ? 1.1 : 0.9);
+    });
 
     renderizador.render(escena, camara);
 }
 
 animar();
 
-// =====================================
-// 9. ADAPTACIÓN A LA PANTALLA
-// =====================================
-
+// AJUSTAR TAMAÑO
 window.addEventListener('resize', () => {
 
     const ancho = contenedor.clientWidth;
@@ -356,9 +217,4 @@ window.addEventListener('resize', () => {
     camara.updateProjectionMatrix();
 
     renderizador.setSize(ancho, alto);
-
-    renderizador.setPixelRatio(
-        Math.min(window.devicePixelRatio, 2)
-    );
-
 });
