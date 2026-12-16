@@ -1,6 +1,4 @@
 
-
-
 name: Publicar Portafolio y Proyectos 3D
 
 on:
@@ -34,19 +32,21 @@ jobs:
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Compilar proyectos y preparar página
+      - name: Compilar los tres proyectos y preparar página
         shell: bash
         run: |
           set -e
 
-          echo "Buscando carpeta TEMA 3..."
-
           cd "$GITHUB_WORKSPACE"
+
+          echo "=================================="
+          echo "BUSCANDO CARPETA TEMA 3"
+          echo "=================================="
 
           TEMA3_DIR=$(find . -maxdepth 1 -type d -name 'TEMA 3*' -print -quit)
 
           if [ -z "$TEMA3_DIR" ]; then
-            echo "ERROR: No se encontró la carpeta TEMA 3."
+            echo "ERROR: No se encontró TEMA 3."
             ls -la
             exit 1
           fi
@@ -55,10 +55,13 @@ jobs:
 
           PROYECTO31="$GITHUB_WORKSPACE/$TEMA3_DIR/3.1 Entorno 3D"
           PROYECTO32="$GITHUB_WORKSPACE/$TEMA3_DIR/3.2 Escena 3D"
+          PROYECTO33="$GITHUB_WORKSPACE/$TEMA3_DIR/3.3 Proyecto 3D"
 
+          # ==================================
           # PROYECTO 3.1
+          # ==================================
 
-          echo "Compilando proyecto 3.1..."
+          echo "COMPILANDO PROYECTO 3.1"
 
           if [ ! -f "$PROYECTO31/package.json" ]; then
             echo "ERROR: No se encontró package.json del proyecto 3.1."
@@ -70,14 +73,13 @@ jobs:
           npm install
           npm run build
 
-          if [ ! -f "dist/index.html" ]; then
-            echo "ERROR: No se generó dist/index.html del proyecto 3.1."
-            exit 1
-          fi
+          test -f dist/index.html
 
+          # ==================================
           # PROYECTO 3.2
+          # ==================================
 
-          echo "Compilando proyecto 3.2..."
+          echo "COMPILANDO PROYECTO 3.2"
 
           if [ ! -f "$PROYECTO32/package.json" ]; then
             echo "ERROR: No se encontró package.json del proyecto 3.2."
@@ -89,14 +91,31 @@ jobs:
           npm install
           npm run build
 
-          if [ ! -f "dist/index.html" ]; then
-            echo "ERROR: No se generó dist/index.html del proyecto 3.2."
+          test -f dist/index.html
+
+          # ==================================
+          # PROYECTO 3.3
+          # ==================================
+
+          echo "COMPILANDO PROYECTO 3.3"
+
+          if [ ! -f "$PROYECTO33/package.json" ]; then
+            echo "ERROR: No se encontró package.json del proyecto 3.3."
             exit 1
           fi
 
-          # PREPARAR PORTAFOLIO
+          cd "$PROYECTO33"
 
-          echo "Preparando archivos del sitio..."
+          npm install
+          npm run build
+
+          test -f dist/index.html
+
+          # ==================================
+          # PREPARAR PORTAFOLIO
+          # ==================================
+
+          echo "PREPARANDO ARCHIVOS DEL SITIO"
 
           mkdir -p "$RUNNER_TEMP/site"
 
@@ -108,43 +127,59 @@ jobs:
             --exclude='node_modules' \
             --exclude='dist'
 
+          # ==================================
           # COPIAR PROYECTO 3.1
+          # ==================================
 
-          echo "Publicando semáforo y corazón..."
+          echo "PUBLICANDO PROYECTO 3.1"
 
           mkdir -p "$RUNNER_TEMP/site/entorno-3d"
 
           cp -r "$PROYECTO31/dist/." \
             "$RUNNER_TEMP/site/entorno-3d/"
 
+          # ==================================
           # COPIAR PROYECTO 3.2
+          # ==================================
 
-          echo "Publicando escena 3D..."
+          echo "PUBLICANDO PROYECTO 3.2"
 
           mkdir -p "$RUNNER_TEMP/site/escena-3d"
 
           cp -r "$PROYECTO32/dist/." \
             "$RUNNER_TEMP/site/escena-3d/"
 
-          # VERIFICAR ARCHIVOS
+          # ==================================
+          # COPIAR PROYECTO 3.3
+          # ==================================
 
-          echo "Verificando archivos..."
+          echo "PUBLICANDO PROYECTO 3.3"
+
+          mkdir -p "$RUNNER_TEMP/site/proyecto-3d"
+
+          cp -r "$PROYECTO33/dist/." \
+            "$RUNNER_TEMP/site/proyecto-3d/"
+
+          # ==================================
+          # VERIFICAR PUBLICACIÓN
+          # ==================================
+
+          echo "VERIFICANDO ARCHIVOS"
 
           test -f "$RUNNER_TEMP/site/index.html"
           test -f "$RUNNER_TEMP/site/entorno-3d/index.html"
           test -f "$RUNNER_TEMP/site/escena-3d/index.html"
-
-          echo "Los tres index.html existen."
-
-          # MOSTRAR CONTENIDO
-
-          echo "Contenido completo de la página:"
-
-          find "$RUNNER_TEMP/site" -maxdepth 3 -type f | sort
+          test -f "$RUNNER_TEMP/site/proyecto-3d/index.html"
 
           touch "$RUNNER_TEMP/site/.nojekyll"
 
-          echo "PROYECTOS PREPARADOS CORRECTAMENTE."
+          echo "=================================="
+          echo "LOS CUATRO INDEX.HTML EXISTEN"
+          echo "=================================="
+
+          find "$RUNNER_TEMP/site" -maxdepth 3 -type f | sort
+
+          echo "PUBLICACIÓN PREPARADA CORRECTAMENTE"
 
       - name: Subir archivos a GitHub Pages
         uses: actions/upload-pages-artifact@v3
